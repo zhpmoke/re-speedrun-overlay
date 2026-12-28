@@ -33,7 +33,7 @@ public:
 
     static void draw_companion();
 
-    bool settings_open{true};
+    bool settings_open{false};
     float internal_font_size = 16.0;
     bool m_wants_device_object_cleanup{false};
     bool m_fonts_need_updating{true};
