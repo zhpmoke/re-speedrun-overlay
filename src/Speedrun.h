@@ -61,10 +61,10 @@ public:
     static void make_enemy_health_bar(const float current_health, const float max_health, const std::string_view kind_id) {
         const auto ratio = current_health / max_health;
         const auto color = create_color(ratio);
-        const auto fmt_str = std::vformat("{} - ({} / {}) {:.0f}%", std::make_format_args(kind_id, current_health, max_health, ratio * 100.0));
+        const auto fmt_str = std::format("{} - ({} / {}) {:.0f}%", kind_id, current_health, max_health, ratio * 100.0);
         const auto y_region = ImGui::GetFontSize() > 20.0f ? ImGui::GetFontSize() + 5.0f : 20.0f;
         ImGui::PushStyleColor(ImGuiCol_PlotHistogram, color);
-        ImGui::ProgressBar(ratio, ImVec2(ImGui::GetContentRegionAvail().x, y_region), fmt_str.data());
+        ImGui::ProgressBar(ratio, ImVec2(ImGui::GetContentRegionAvail().x, y_region), fmt_str.c_str());
         ImGui::PopStyleColor(1);
     }
 
