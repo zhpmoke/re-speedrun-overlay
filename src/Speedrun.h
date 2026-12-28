@@ -5,6 +5,7 @@
 #include "imgui/imgui_impl_dx12.h"
 #include "utilities/Mod.h"
 #include <chrono>
+#include <filesystem>
 #include <format>
 #include <reframework/API.hpp>
 
@@ -109,9 +110,45 @@ public:
             return;
         }
         m_fonts_need_updating = false;
+
         auto& fonts = ImGui::GetIO().Fonts;
         fonts->Clear();
-        fonts->AddFontFromMemoryCompressedTTF(RobotoMedium_compressed_data, RobotoMedium_compressed_size, internal_font_size);
+
+        // 1. 基础英文字体（内嵌 Roboto-Medium）
+        ImFontConfig base_cfg;
+        base_cfg.FontDataOwnedByAtlas = false;
+        fonts->AddFontFromMemoryCompressedTTF(
+            RobotoMedium_compressed_data,
+            RobotoMedium_compressed_size,
+            internal_font_size,
+            &base_cfg
+        );
+
+        // 2. 按优先级尝试合并中文字体（存在才合并，避免找不到字体导致崩溃）
+        static const char* const candidate_fonts[] = {
+            "C:/Windows/Fonts/msyh.ttc",
+            "C:/Windows/Fonts/simhei.ttf",
+            "C:/Windows/Fonts/simsun.ttc",
+            "C:/Windows/Fonts/Deng.ttf"
+        };
+
+        for (const char* path : candidate_fonts) {
+            std::error_code ec;
+            if (std::filesystem::exists(path, ec)) {
+                ImFontConfig cn_cfg;
+                cn_cfg.MergeMode = true;
+                cn_cfg.PixelSnapH = true;
+                if (fonts->AddFontFromFileTTF(
+                        path,
+                        internal_font_size,
+                        &cn_cfg,
+                        fonts->GetGlyphRangesChineseFull()
+                    ) != nullptr) {
+                    break;
+                }
+            }
+        }
+
         fonts->Build();
         m_wants_device_object_cleanup = true;
     }
@@ -132,7 +169,9 @@ public:
 
 private:
     constexpr static const int COLUMNS = 7;
-    constexpr static const char* INFO_LABELS[COLUMNS] = {"IGT", "Money", "Spinels", "Rank", "Kill Count", "Companion", "Enemies"};
+    constexpr static const char* INFO_LABELS[COLUMNS] = {
+        "游戏内时间", "金钱", "尖晶石", "评级", "击杀数", "同伴距离", "敌人"
+    };
 
     int info_order[COLUMNS] = {1, 2, 3, 4, 5, 6, 7};
 
