@@ -36,10 +36,16 @@ jobs:
 
           api_path = Path("REFramework/include/reframework/API.hpp")
           if api_path.exists():
-              lines = api_path.read_text(encoding="utf-8").splitlines()
-              for idx in range(max(0, 95), min(len(lines), 115)):
-                  if "m_sdk" in lines[idx]:
-                      print(f"API.hpp:{idx+1}: {lines[idx]}")
+              api_text = api_path.read_text(encoding="utf-8")
+              lines = api_text.splitlines(keepends=True)
+              if len(lines) >= 102 and "return m_sdk;" in lines[101]:
+                  lines[101] = lines[101].replace("return m_sdk;", "return API::m_sdk;", 1)
+                  api_path.write_text("".join(lines), encoding="utf-8")
+                  print("Patched API.hpp line 102 -> return API::m_sdk;")
+              else:
+                  print("API.hpp line 102 did not match 'return m_sdk;'; printing lines 95-115")
+                  for i in range(max(0, 94), min(len(lines), 115)):
+                      print(f"{i+1}: {lines[i].rstrip()}")
 
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
