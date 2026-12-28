@@ -24,34 +24,34 @@ static auto display(std::stringstream& os, std::chrono::nanoseconds ns) {
 static auto frame_time = 0.0;
 
 void Speedrun::on_draw_ui() {
-    ImGui::Begin("Speedrun Settings", &settings_open, ImGuiWindowFlags_AlwaysAutoResize);
+    ImGui::Begin("速通设置", &settings_open, ImGuiWindowFlags_AlwaysAutoResize);
 
-    enabled->draw("Enabled");
-    locked->draw("Lock Window");
-    in_game_time->draw("In Game Time");
-    game_rank->draw("Game Rank");
+    enabled->draw("启用");
+    locked->draw("锁定窗口");
+    in_game_time->draw("游戏内时间");
+    game_rank->draw("游戏评级");
 
     if (game_rank->value()) {
-        points->draw("Action and Item Points");
+        points->draw("动作与道具点数");
     }
 
-    money->draw("Money");
-    spinels->draw("Spinels");
-    local_enemies->draw("Nearby Enemies");
+    money->draw("金钱");
+    spinels->draw("尖晶石");
+    local_enemies->draw("附近敌人");
 
     if (local_enemies->value()) {
-        boss_only->draw("Boss Health Only");
+        boss_only->draw("仅显示 Boss 血量");
     }
 
-    kill_count->draw("Kill Count");
-    companion->draw("Companion Distance");
+    kill_count->draw("击杀数");
+    companion->draw("同伴距离");
 
     if (local_enemies->value() && !boss_only->value()) {
-        num_display->draw("Enemies to Display");
-        ImGui::Text("Use 0 to display all enemies");
+        num_display->draw("显示敌人数量");
+        ImGui::Text("填 0 显示全部敌人");
     }
 
-    if (font_size->draw("Font Size")) {
+    if (font_size->draw("字体大小")) {
         if (font_size->value() != internal_font_size && font_size->value() >= 8.0) {
             internal_font_size = font_size->value();
             m_fonts_need_updating = true;
@@ -59,10 +59,10 @@ void Speedrun::on_draw_ui() {
     }
 
     ImGui::NewLine();
-    ImGui::Text("Last Frametime: : %.3fms", frame_time);
+    ImGui::Text("上一帧耗时：%.3fms", frame_time);
 
     ImGui::NewLine();
-    ImGui::BulletText("Drag and drop to re-order");
+    ImGui::BulletText("拖拽以重新排序");
     int move_from = -1, move_to = -1;
     for (int n = 0; n < COLUMNS; n++) {
         ImGui::Selectable(INFO_LABELS[info_order[n] - 1], info_order[n]);
@@ -141,7 +141,7 @@ void Speedrun::draw_stats() {
             reframework::API::get()->log_info("Done 7");
             if (enabled->value() && !in_game_time->value() && !money->value() && !spinels->value() &&
                     !game_rank->value() && !companion->value() && !local_enemies->value()) {
-                ImGui::Text("You disabled everything, but left the overlay enabled.");
+                ImGui::Text("已关闭所有显示项，但叠加层仍处于启用状态。");
             }
             continue;
         }
@@ -156,7 +156,7 @@ void Speedrun::draw_money() {
     const auto inventory_manager = API::get()->get_managed_singleton(game_namespace("InventoryManager"));
     const auto ptas = inventory_manager->get_field<uint32_t>("<CurrPTAS>k__BackingField");
     if (ptas != nullptr) {
-        ImGui::LabelText("Current Pesetas", "%u", *ptas);
+        ImGui::LabelText("当前比塞塔", "%u", *ptas);
     }
 }
 
@@ -164,7 +164,7 @@ void Speedrun::draw_spinels() {
     const auto ingame_shop_manager = API::get()->get_managed_singleton(game_namespace("InGameShopManager"));
     const auto spinels = ingame_shop_manager->get_field<uint32_t>("<CurrSpinelCount>k__BackingField");
     if (spinels != nullptr) {
-        ImGui::LabelText("Current Spinels", "%u", *spinels);
+        ImGui::LabelText("当前尖晶石", "%u", *spinels);
     }
 }
 
@@ -176,7 +176,7 @@ void Speedrun::draw_kills() {
         auto kill_stats = (*ongoing_stats)->call<API::ManagedObject*>("get_Kill()", ctx, *ongoing_stats);
         if (kill_stats != nullptr) {
             const auto kills = kill_stats->call<uint32_t>("get_Count()", ctx, kill_stats);
-            ImGui::LabelText("Kills", "%i", kills);
+            ImGui::LabelText("击杀数", "%i", kills);
         }
     }
 }
@@ -191,14 +191,14 @@ void Speedrun::draw_ingame_time() {
         if (total_chapter_time != nullptr && nullable_method != nullptr) {
             const auto total_time_value = nullable_method->call<uint64_t>(ctx, total_chapter_time);
             if (total_time_value == 0) {
-                ImGui::LabelText("Game Time", "00h:00m:00s.000");
+                ImGui::LabelText("游戏时间", "00h:00m:00s.000");
             } else {
                 const auto m = std::chrono::duration(std::chrono::microseconds(total_time_value));
                 const auto nanos = std::chrono::duration_cast<std::chrono::nanoseconds>(m);
                 std::stringstream os{};
                 display(os, nanos);
                 const auto sv = os.str();
-                ImGui::LabelText("Game Time", "%s", sv.data());
+                ImGui::LabelText("游戏时间", "%s", sv.data());
             }
         }
     }
@@ -208,12 +208,12 @@ void Speedrun::draw_game_rank(const bool show_points) {
     const auto rank_manager = API::get()->get_managed_singleton(game_namespace("GameRankSystem"));
     if (rank_manager != nullptr) {
         const auto current_rank = rank_manager->get_field<uint32_t>("_GameRank");
-        ImGui::LabelText("Current Rank", "%i", *current_rank);
+        ImGui::LabelText("当前评级", "%i", *current_rank);
         if (show_points) {
             const auto action_point = rank_manager->get_field<float>("_ActionPoint");
             const auto item_point = rank_manager->get_field<float>("_ItemPoint");
-            ImGui::LabelText("Action Points", "%f", *action_point);
-            ImGui::LabelText("Item Points", "%f", *item_point);
+            ImGui::LabelText("动作点数", "%f", *action_point);
+            ImGui::LabelText("道具点数", "%f", *item_point);
         }
     }
 }
@@ -224,7 +224,7 @@ void Speedrun::draw_companion() {
     if (character_manager != nullptr) {
         const auto player_manager = character_manager->call<API::ManagedObject*>("get_PlayerManager()", ctx, character_manager);
         const auto companion_distance = player_manager != nullptr ? player_manager->call<float>("get_WwisePlayerDistance()", ctx, player_manager) : 0.0f;
-        ImGui::LabelText("Companion Distance", "%0.2f", companion_distance);
+        ImGui::LabelText("同伴距离", "%0.2f", companion_distance);
     }
 }
 
@@ -237,7 +237,7 @@ void Speedrun::draw_enemies(const int num_to_display, const bool boss_only) {
         const auto enemy_context_list = character_manager->call<API::ManagedObject*>("get_EnemyContextList()", ctx, character_manager);
         if (enemy_context_list != nullptr) {
             const auto num_enemies = enemy_context_list->call<uint32_t>("get_Count()", ctx, enemy_context_list);
-            ImGui::LabelText("Potential Number of Enemies", "%u", num_enemies);
+            ImGui::LabelText("潜在敌人数量", "%u", num_enemies);
             std::vector<std::tuple<float, float, int>> enemy_list{};
             for (int i = 0; i < num_enemies; i++) {
                 const auto enemy_ctx = enemy_context_list->call<API::ManagedObject*>("get_Item", ctx, enemy_context_list, i);
