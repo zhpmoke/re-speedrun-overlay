@@ -67,8 +67,6 @@ FetchContent_Declare(
         GIT_TAG origin/main
 )
 
-FetchContent_MakeAvailable(googlebenchmark)
-add_executable (overlay_benchmarks bench/benches.cpp bench/benches.h)
 target_link_libraries(overlay_benchmarks benchmark::benchmark)
 
 if ("${CMAKE_SYSTEM_NAME}" MATCHES "Windows")
