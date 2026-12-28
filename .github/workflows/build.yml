@@ -15,7 +15,7 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Patch CMakeLists and Speedrun.cpp in CI
+      - name: Patch CMakeLists, Speedrun.cpp, and API.hpp in CI
         shell: python
         run: |
           from pathlib import Path
@@ -34,13 +34,20 @@ jobs:
               if "#include <algorithm>" not in cpp_text:
                   cpp_path.write_text("#include <algorithm>\n" + cpp_text, encoding="utf-8")
 
+          api_path = Path("REFramework/include/reframework/API.hpp")
+          if api_path.exists():
+              lines = api_path.read_text(encoding="utf-8").splitlines()
+              for idx in range(max(0, 95), min(len(lines), 115)):
+                  if "m_sdk" in lines[idx]:
+                      print(f"API.hpp:{idx+1}: {lines[idx]}")
+
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
 
       - name: Configure CMake
-        run: cmake -S . -B cmake-build-release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=20 -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DCMAKE_CXX_FLAGS="/EHsc /MT /std:c++20" -DCMAKE_C_FLAGS="/MT"
+        run: cmake -S . -B cmake-build-release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=20 -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DCMAKE_CXX_FLAGS="/EHsc /std:c++20" -DCMAKE_C_FLAGS="/MT"
 
       - name: Build re_overlay
         run: cmake --build .\cmake-build-release --target re_overlay --config Release
